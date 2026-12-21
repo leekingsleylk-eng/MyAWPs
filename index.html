@@ -1,0 +1,1679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AWP Machine Pulse — Gaming Collection & Performance</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      margin: 0;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+    button { cursor: pointer; font-family: inherit; }
+    input, select, textarea { font-family: inherit; }
+    table { border-collapse: collapse; width: 100%; }
+
+    /* Foldable Left Navigation Rail */
+    #left-sidebar {
+      width: 224px;
+      transition: width 0.2s ease;
+    }
+    #left-sidebar.sidebar-collapsed {
+      width: 68px;
+    }
+    #left-sidebar.sidebar-collapsed .nav-label,
+    #left-sidebar.sidebar-collapsed .sidebar-footer-cards,
+    #left-sidebar.sidebar-collapsed .nav-section-title {
+      display: none !important;
+    }
+    #left-sidebar.sidebar-collapsed .nav-rail-btn {
+      justify-content: center;
+      padding-left: 0.5rem;
+      padding-right: 0.5rem;
+    }
+    #entry-sticky-bar {
+      left: 224px;
+      transition: left 0.2s ease;
+    }
+    #app-shell.sidebar-is-collapsed #entry-sticky-bar {
+      left: 68px;
+    }
+
+    /* Offline chart fallback */
+    .offline-chart-fallback {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      min-height: 220px;
+      color: #64748b;
+      font-size: 0.875rem;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 0.75rem;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    /* A4 Printable Reports Styling */
+    .print-sheet {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 28px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    @media print {
+      @page { size: A4; margin: 12mm; }
+      body { background: #ffffff !important; }
+      .no-print, #top-header, #left-sidebar, #entry-sticky-bar, #toast-container, #fy-modal {
+        display: none !important;
+      }
+      #app-shell, #main-content {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+      .tab-section { display: none !important; }
+      #tab-reports { display: block !important; }
+      .print-sheet {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .print-page-break {
+        page-break-before: always;
+        break-before: page;
+        margin-top: 24px;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- TOP ENTERPRISE HEADER BAR -->
+  <header id="top-header" class="no-print sticky top-0 z-40 h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm shrink-0">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+        </svg>
+      </div>
+      <div class="min-w-0">
+        <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate leading-tight">AWP Machine Pulse</h1>
+        <p class="text-[11px] sm:text-xs text-slate-500 truncate">Gaming Collection &amp; Performance · Site 2314</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <button type="button" onclick="openFyCalendarModal()" id="header-fy-pill" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold hover:bg-blue-100 transition">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        <span id="header-fy-text">FY 2026/27 · P05 W4</span>
+      </button>
+
+      <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        Saved Locally
+      </span>
+
+      <button type="button" onclick="switchTab('reports')" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
+        <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+        Print
+      </button>
+
+      <button type="button" onclick="downloadJsonBackup()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
+        <svg class="w-3.5 h-3.5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+        <span class="hidden sm:inline">Backup</span>
+      </button>
+
+      <button type="button" onclick="switchTab('entry')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+        New Collection
+      </button>
+    </div>
+  </header>
+
+  <!-- APP SHELL: FOLDABLE LEFT RAIL + MAIN WORKSPACE -->
+  <div id="app-shell" class="flex flex-1 min-h-[calc(100vh-4rem)]">
+
+    <!-- Vertical Left Navigation Rail -->
+    <aside id="left-sidebar" class="no-print flex shrink-0 bg-white border-r border-slate-200 flex-col justify-between p-2.5 sm:p-3 select-none sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto overflow-x-hidden">
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between px-1.5 pt-0.5 pb-2">
+          <span class="nav-section-title text-[11px] font-bold uppercase tracking-wider text-slate-400">Navigation</span>
+          <button type="button" onclick="toggleSidebar()" id="sidebar-toggle-btn" title="Fold / Expand Navigation" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+            <svg id="sidebar-toggle-icon" class="w-4 h-4 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7"/></svg>
+          </button>
+        </div>
+
+        <button type="button" onclick="switchTab('dashboard')" data-tab="dashboard" title="Dashboard" class="nav-rail-btn w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-left text-sm font-semibold transition bg-blue-600 text-white shadow-sm">
+          <span class="nav-icon-circle w-8 h-8 rounded-full flex items-center justify-center shrink-0 bg-white/20 text-white">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+          </span>
+          <span class="nav-label truncate">Dashboard</span>
+        </button>
+
+        <button type="button" onclick="switchTab('entry')" data-tab="entry" title="Weekly Entry" class="nav-rail-btn w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-left text-sm font-medium transition text-slate-700 hover:bg-slate-50">
+          <span class="nav-icon-circle w-8 h-8 rounded-full flex items-center justify-center shrink-0 bg-blue-50 text-blue-600">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
+          </span>
+          <span class="nav-label truncate">Weekly Entry</span>
+        </button>
+
+        <button type="button" onclick="switchTab('fleet')" data-tab="fleet" title="Machines (P2–P6)" class="nav-rail-btn w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-left text-sm font-medium transition text-slate-700 hover:bg-slate-50">
+          <span class="nav-icon-circle w-8 h-8 rounded-full flex items-center justify-center shrink-0 bg-blue-50 text-blue-600">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          </span>
+          <span class="nav-label truncate">Machines (P2–P6)</span>
+        </button>
+
+        <button type="button" onclick="switchTab('history')" data-tab="history" title="History & Compare" class="nav-rail-btn w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-left text-sm font-medium transition text-slate-700 hover:bg-slate-50">
+          <span class="nav-icon-circle w-8 h-8 rounded-full flex items-center justify-center shrink-0 bg-blue-50 text-blue-600">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </span>
+          <span class="nav-label truncate">History &amp; Compare</span>
+        </button>
+
+        <button type="button" onclick="switchTab('reports')" data-tab="reports" title="Printable Reports" class="nav-rail-btn w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-left text-sm font-medium transition text-slate-700 hover:bg-slate-50">
+          <span class="nav-icon-circle w-8 h-8 rounded-full flex items-center justify-center shrink-0 bg-blue-50 text-blue-600">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+          </span>
+          <span class="nav-label truncate">Printable Reports</span>
+        </button>
+
+        <button type="button" onclick="switchTab('backup')" data-tab="backup" title="Backup & Export" class="nav-rail-btn w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-left text-sm font-medium transition text-slate-700 hover:bg-slate-50">
+          <span class="nav-icon-circle w-8 h-8 rounded-full flex items-center justify-center shrink-0 bg-blue-50 text-blue-600">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+          </span>
+          <span class="nav-label truncate">Backup &amp; Export</span>
+        </button>
+      </div>
+
+      <!-- Bottom Summary Card -->
+      <div class="sidebar-footer-cards mt-6 pt-4 border-t border-slate-200 space-y-2.5">
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Active Fleet</p>
+          <p class="text-sm font-bold text-slate-900 mt-0.5"><span id="rail-machine-count">5</span> Machines (P2–P6)</p>
+          <p class="text-xs text-slate-500 mt-0.5"><span id="rail-week-count">0</span> weeks stored</p>
+        </div>
+        <button type="button" onclick="openFyCalendarModal()" class="w-full text-left rounded-xl bg-blue-50 border border-blue-100 hover:bg-blue-100 p-3 transition">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-blue-600">FY 2026/27</p>
+          <p class="text-xs font-semibold text-blue-900 mt-0.5">53 Weeks · 12 Periods</p>
+          <p class="text-[11px] text-blue-700 mt-0.5">Starts Mon 27 Jul 2026</p>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT WORKSPACE -->
+    <main id="main-content" class="flex-1 min-w-0 p-4 sm:p-6 pb-28 max-w-[1440px] w-full mx-auto">
+
+      <!-- ================================================================ -->
+      <!-- TAB 1: DASHBOARD OVERVIEW                                        -->
+      <!-- ================================================================ -->
+      <section id="tab-dashboard" class="tab-section space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">Dashboard Overview</h2>
+            <p class="text-sm text-slate-500">Weekly AWP net take, payout %, CIB variance &amp; position yields</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="dash-period-filter" onchange="renderDashboard()" class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700">
+              <option value="ALL">All FY Periods</option>
+            </select>
+            <select id="dash-week-filter" onchange="renderDashboard()" class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700">
+              <option value="ALL">All Stored Weeks</option>
+            </select>
+            <button type="button" onclick="openReportView('performance')" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold">
+              Print Performance Sheet
+            </button>
+          </div>
+        </div>
+
+        <!-- Sample Data Notice Banner -->
+        <div id="sample-data-banner" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <p class="text-xs sm:text-sm text-amber-800">
+            <strong>Sample weeks loaded</strong> alongside your real <strong>P5 (VANTAGE)</strong> readings so charts are ready to inspect.
+          </p>
+          <button type="button" onclick="clearSampleWeeksKeepFleet()" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold shrink-0">
+            Keep 5 Machines &amp; Clear Sample Weeks
+          </button>
+        </div>
+
+        <!-- KPI Summary Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Actual Net Take</p>
+            <p id="kpi-net-take" class="text-2xl font-bold text-slate-900 tabular-nums mt-1">£0.00</p>
+            <p id="kpi-net-sub" class="text-xs text-slate-500 mt-1">Avg £0.00 / week</p>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Avg Venue Payout %</p>
+            <p id="kpi-payout-pct" class="text-2xl font-bold text-blue-600 tabular-nums mt-1">0.0%</p>
+            <p class="text-xs text-slate-500 mt-1">Formula: (VTP − In + Out) / VTP</p>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total CIB Variance</p>
+            <p id="kpi-cib-diff" class="text-2xl font-bold text-emerald-600 tabular-nums mt-1">£0.00</p>
+            <p id="kpi-cib-sub" class="text-xs text-slate-500 mt-1">Actual vs Expected Cash in Box</p>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Top Performing Machine</p>
+            <p id="kpi-top-machine" class="text-lg font-bold text-slate-900 truncate mt-1">—</p>
+            <p id="kpi-top-sub" class="text-xs text-emerald-600 font-semibold mt-1">£0.00 net</p>
+          </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <h3 class="text-sm font-bold text-slate-900">Net Take Trend</h3>
+              <div class="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-50 text-xs font-semibold">
+                <button type="button" onclick="setTrendMode('weeks')" id="btn-trend-weeks" class="px-2.5 py-1 rounded-md bg-white text-blue-600 shadow-sm">FY Weeks</button>
+                <button type="button" onclick="setTrendMode('periods')" id="btn-trend-periods" class="px-2.5 py-1 rounded-md text-slate-600">FY Periods</button>
+              </div>
+            </div>
+            <div class="relative h-64 w-full" id="trend-chart-wrap">
+              <canvas id="trendChart"></canvas>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+            <h3 class="text-sm font-bold text-slate-900 mb-3">Floor Position Yield (Avg £/Wk)</h3>
+            <div class="relative h-64 w-full" id="position-chart-wrap">
+              <canvas id="positionChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Machine Leaderboard Table -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-900">Machine Leaderboard (P2–P6)</h3>
+            <span class="text-xs text-slate-500">Ranked by Total Actual Net Take</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="text-sm">
+              <thead class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200">
+                <tr>
+                  <th class="px-4 py-2.5 text-left">Rank</th>
+                  <th class="px-4 py-2.5 text-left">Pos</th>
+                  <th class="px-4 py-2.5 text-left">Machine Name</th>
+                  <th class="px-4 py-2.5 text-right">Cash In (£)</th>
+                  <th class="px-4 py-2.5 text-right">Net Take (£)</th>
+                  <th class="px-4 py-2.5 text-right">Avg / Wk</th>
+                  <th class="px-4 py-2.5 text-right">CIB Diff</th>
+                  <th class="px-4 py-2.5 text-right">Payout %</th>
+                </tr>
+              </thead>
+              <tbody id="leaderboard-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Financial Period Summary Table -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-900">FY 2026/27 Period Performance Summary</h3>
+            <span class="text-xs text-slate-500">Normalized Avg / Week for 4-4-5 &amp; 6-wk P12</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="text-sm">
+              <thead class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200">
+                <tr>
+                  <th class="px-4 py-2.5 text-left">Period</th>
+                  <th class="px-4 py-2.5 text-left">Weeks Logged</th>
+                  <th class="px-4 py-2.5 text-right">Total Net Take</th>
+                  <th class="px-4 py-2.5 text-right">Avg Net / Wk</th>
+                  <th class="px-4 py-2.5 text-right">Total CIB Diff</th>
+                  <th class="px-4 py-2.5 text-right">Avg Payout %</th>
+                </tr>
+              </thead>
+              <tbody id="period-summary-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- TAB 2: WEEKLY COLLECTION ENTRY (SUPPLIER MACHINE ENTRY SHEET)    -->
+      <!-- ================================================================ -->
+      <section id="tab-entry" class="tab-section hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h2 class="text-xl font-bold text-slate-900">Weekly Collection Entry</h2>
+            <span id="entry-fy-inline-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+              FY 2026/27 · P05 W4
+            </span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="entry-fy-week-select" onchange="onSelectFyWeekDropdown()" class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700"></select>
+            <input type="date" id="entry-date" onchange="onEntryDateChange()" class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700" />
+            <button type="button" onclick="carryOverLastMeters()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">
+              Carry Over Previous Meters
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Collected By / Manager</label>
+              <input type="text" id="entry-collector" placeholder="e.g. Lee Kingsley" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Collection / Variance Notes</label>
+              <input type="text" id="entry-notes" placeholder="e.g. All machines balanced, hopper refill verified" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 5 Machine Entry Cards -->
+        <div id="entry-cards-container" class="space-y-4"></div>
+
+        <!-- Sticky Bottom Live Summary & Save Bar -->
+        <div id="entry-sticky-bar" class="no-print fixed bottom-0 right-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 px-4 sm:px-6 py-3 shadow-lg">
+          <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-4 text-xs sm:text-sm">
+              <div><span class="text-slate-500">Expected CIB:</span> <strong id="sticky-exp-cib" class="tabular-nums text-slate-900">£0.00</strong></div>
+              <div><span class="text-slate-500">Actual CIB:</span> <strong id="sticky-act-cib" class="tabular-nums text-slate-900">£0.00</strong></div>
+              <div><span class="text-slate-500">CIB Diff:</span> <strong id="sticky-cib-diff" class="tabular-nums text-emerald-600">£0.00</strong></div>
+              <div><span class="text-slate-500">Total Net Take:</span> <strong id="sticky-net-take" class="tabular-nums text-blue-600">£0.00</strong></div>
+              <div><span class="text-slate-500">Payout %:</span> <strong id="sticky-payout" class="tabular-nums text-slate-900">0.0%</strong></div>
+            </div>
+            <button type="button" onclick="saveWeeklyCollection()" class="px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition">
+              Save Weekly Collection
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- TAB 3: MACHINES & POSITIONS                                      -->
+      <!-- ================================================================ -->
+      <section id="tab-fleet" class="tab-section hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">Machines &amp; Floor Positions</h2>
+            <p class="text-sm text-slate-500">Manage your 5-machine fleet (P2–P6) and floor zone labels</p>
+          </div>
+        </div>
+
+        <div id="fleet-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- TAB 4: HISTORY & COMPARE                                         -->
+      <!-- ================================================================ -->
+      <section id="tab-history" class="tab-section hidden space-y-5">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">History &amp; Compare</h2>
+          <p class="text-sm text-slate-500">Inspect stored weekly collections and compare two weeks side by side</p>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-3">
+          <h3 class="text-sm font-bold text-slate-900">Side-by-Side Week Comparator</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Week A</label>
+              <select id="compare-week-a" onchange="renderWeekComparison()" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Week B</label>
+              <select id="compare-week-b" onchange="renderWeekComparison()" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"></select>
+            </div>
+            <div id="compare-delta-badge" class="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 text-center">—</div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-4 py-3 border-b border-slate-200">
+            <h3 class="text-sm font-bold text-slate-900">Saved Weekly Collections Archive</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="text-sm">
+              <thead class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200">
+                <tr>
+                  <th class="px-4 py-2.5 text-left">Date</th>
+                  <th class="px-4 py-2.5 text-left">FY / Period</th>
+                  <th class="px-4 py-2.5 text-right">Expected CIB</th>
+                  <th class="px-4 py-2.5 text-right">Actual CIB</th>
+                  <th class="px-4 py-2.5 text-right">CIB Diff</th>
+                  <th class="px-4 py-2.5 text-right">Net Take</th>
+                  <th class="px-4 py-2.5 text-right">Payout %</th>
+                  <th class="px-4 py-2.5 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="history-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- TAB 5: PRINTABLE A4 REPORTS                                      -->
+      <!-- ================================================================ -->
+      <section id="tab-reports" class="tab-section hidden space-y-5">
+        <div class="no-print bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="report-type" onchange="renderPrintableReport()" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700">
+              <option value="correction">Weekly Collection &amp; Correction Sheet</option>
+              <option value="performance">Machine Performance &amp; Floor Yield</option>
+              <option value="pack">Complete Weekly Pack (2 Pages)</option>
+            </select>
+            <select id="report-week-select" onchange="renderPrintableReport()" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700"></select>
+            <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 px-2">
+              <input type="checkbox" id="report-include-meters" checked onchange="renderPrintableReport()" class="rounded border-slate-300 text-blue-600" />
+              Include 10p Meter Audit Log
+            </label>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="openStandalonePrintWindow()" class="px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold">
+              Open Clean Print View
+            </button>
+            <button type="button" onclick="window.print()" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm">
+              Print / Save as PDF
+            </button>
+          </div>
+        </div>
+
+        <div id="printable-report-container"></div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- TAB 6: BACKUP & EXPORT                                           -->
+      <!-- ================================================================ -->
+      <section id="tab-backup" class="tab-section hidden space-y-5">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">Backup &amp; Export</h2>
+          <p class="text-sm text-slate-500">All data is stored locally in your browser. Save a JSON backup regularly in case your cache is cleared.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <h3 class="text-sm font-bold text-slate-900">Full JSON Backup &amp; Restore</h3>
+            <p class="text-xs text-slate-500">Downloads all 5 machines and every weekly collection into one safe file you can store in OneDrive, Google Drive, or email.</p>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button type="button" onclick="downloadJsonBackup()" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">
+                Download JSON Backup
+              </button>
+              <label class="px-4 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold cursor-pointer">
+                Restore JSON File
+                <input type="file" accept=".json" onchange="handleJsonImport(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <h3 class="text-sm font-bold text-slate-900">Excel / CSV Export</h3>
+            <p class="text-xs text-slate-500">Export every weekly machine line item with Financial Year Period/Week tags for spreadsheets.</p>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button type="button" onclick="exportCsv()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">
+                Export CSV Spreadsheet
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- FY 2026/27 CALENDAR MODAL -->
+  <div id="fy-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">FY 2026/27 Calendar (53 Weeks · 4-4-5 + 6w P12)</h3>
+          <p class="text-xs text-slate-500">Week 1 starts Monday 27 July 2026</p>
+        </div>
+        <button type="button" onclick="closeFyCalendarModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto">
+        <table class="text-sm">
+          <thead class="bg-slate-50 text-slate-500 text-xs uppercase border-b border-slate-200">
+            <tr>
+              <th class="px-3 py-2 text-left">Period</th>
+              <th class="px-3 py-2 text-left">Length</th>
+              <th class="px-3 py-2 text-left">FY Weeks</th>
+              <th class="px-3 py-2 text-left">Start Date</th>
+              <th class="px-3 py-2 text-left">End Date</th>
+            </tr>
+          </thead>
+          <tbody id="fy-modal-tbody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container" class="no-print fixed top-20 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. FINANCIAL YEAR 2026/27 ENGINE (53 WEEKS, 4-4-5 + 6-WK P12)
+    // =========================================================================
+    const FY_START_STR = '2026-07-27'; // Monday 27 July 2026
+    const PERIOD_PATTERN = [4, 4, 5, 4, 4, 5, 4, 4, 5, 4, 4, 6]; // Sum = 53 weeks
+
+    function parseIsoDate(str) {
+      const [y, m, d] = str.split('-').map(Number);
+      return new Date(Date.UTC(y, m - 1, d));
+    }
+    function formatIsoDate(date) {
+      return date.toISOString().slice(0, 10);
+    }
+    function addDays(date, days) {
+      const d = new Date(date.getTime());
+      d.setUTCDate(d.getUTCDate() + days);
+      return d;
+    }
+    function buildFySchedule() {
+      const periods = [];
+      const weeks = [];
+      let cursor = parseIsoDate(FY_START_STR);
+      let fyWeek = 1;
+      PERIOD_PATTERN.forEach((len, idx) => {
+        const pNum = idx + 1;
+        const pLabel = 'P' + String(pNum).padStart(2, '0');
+        const pStart = new Date(cursor.getTime());
+        const startFyWk = fyWeek;
+        for (let w = 1; w <= len; w++) {
+          const wStart = new Date(cursor.getTime());
+          const wEnd = addDays(wStart, 6);
+          weeks.push({
+            fyWeek,
+            period: pNum,
+            periodLabel: pLabel,
+            weekInPeriod: w,
+            startDate: formatIsoDate(wStart),
+            endDate: formatIsoDate(wEnd),
+            label: `${pLabel} W${w} (FY Wk ${String(fyWeek).padStart(2, '0')}/53)`
+          });
+          cursor = addDays(cursor, 7);
+          fyWeek++;
+        }
+        const pEnd = addDays(cursor, -1);
+        periods.push({
+          period: pNum,
+          periodLabel: pLabel,
+          length: len,
+          startFyWk,
+          endFyWk: fyWeek - 1,
+          startDate: formatIsoDate(pStart),
+          endDate: formatIsoDate(pEnd)
+        });
+      });
+      return { periods, weeks };
+    }
+    const FY_SCHEDULE = buildFySchedule();
+
+    function getFyInfoForDate(isoDate) {
+      const found = FY_SCHEDULE.weeks.find(w => isoDate >= w.startDate && isoDate <= w.endDate);
+      if (found) return found;
+      return {
+        fyWeek: 1,
+        period: 1,
+        periodLabel: 'P01',
+        weekInPeriod: 1,
+        startDate: isoDate,
+        endDate: isoDate,
+        label: 'FY 2026/27 · Outside Range'
+      };
+    }
+
+    // =========================================================================
+    // 2. DEFAULT FLEET (P2–P6) & STATE MANAGEMENT
+    // =========================================================================
+    const STORAGE_KEY = 'awp_machine_pulse_v3';
+
+    const DEFAULT_MACHINES = [
+      { id: 'P2', position: 'P2', name: 'EDGE PLUS NEXUS MENU (DIG) 66535', zone: 'Main Bar Entrance' },
+      { id: 'P3', position: 'P3', name: 'VANTAGE 32" ANON (GIG) 60047', zone: 'Main Bar Left' },
+      { id: 'P4', position: 'P4', name: 'VANTAGE 32" ANON (DIG) 63358', zone: 'Main Bar Centre' },
+      { id: 'P5', position: 'P5', name: 'VANTAGE 32" ANON (DIG) 67920', zone: 'Lounge Alcove' },
+      { id: 'P6', position: 'P6', name: 'PRISMATIC (DIG) 100 51888', zone: 'Pool & Darts Area' }
+    ];
+
+    function buildSampleWeeks() {
+      // Includes user's exact P5 Vantage supplier sheet readings for 2026-12-14
+      return [
+        {
+          id: 'wk-2026-11-30',
+          date: '2026-11-30',
+          collector: 'Lee Kingsley',
+          notes: 'Sample week — balanced collection',
+          isSample: true,
+          entries: [
+            { machineId: 'P2', position: 'P2', zone: 'Main Bar Entrance', prevIn: 41200, presIn: 56400, prevOut: 32900, presOut: 44800, prevRefill: 2100, presRefill: 3200, prevVtp: 78500, presVtp: 102900, actCib: 440.00, actRefill: 110.00 },
+            { machineId: 'P3', position: 'P3', zone: 'Main Bar Left', prevIn: 58000, presIn: 76500, prevOut: 47200, presOut: 61800, prevRefill: 3100, presRefill: 4500, prevVtp: 101200, presVtp: 130400, actCib: 530.00, actRefill: 140.00 },
+            { machineId: 'P4', position: 'P4', zone: 'Main Bar Centre', prevIn: 62100, presIn: 82200, prevOut: 49800, presOut: 65300, prevRefill: 3300, presRefill: 4900, prevVtp: 112000, presVtp: 144500, actCib: 612.00, actRefill: 160.00 },
+            { machineId: 'P5', position: 'P5', zone: 'Lounge Alcove', prevIn: 54100, presIn: 74330, prevOut: 45800, presOut: 62020, prevRefill: 3490, presRefill: 4790, prevVtp: 104300, presVtp: 136332, actCib: 531.00, actRefill: 130.00 },
+            { machineId: 'P6', position: 'P6', zone: 'Pool & Darts Area', prevIn: 31800, presIn: 45200, prevOut: 25400, presOut: 36100, prevRefill: 1800, presRefill: 2700, prevVtp: 59000, presVtp: 80100, actCib: 360.00, actRefill: 90.00 }
+          ]
+        },
+        {
+          id: 'wk-2026-12-07',
+          date: '2026-12-07',
+          collector: 'Lee Kingsley',
+          notes: 'Sample week — P4 slight variance',
+          isSample: true,
+          entries: [
+            { machineId: 'P2', position: 'P2', zone: 'Main Bar Entrance', prevIn: 56400, presIn: 71900, prevOut: 44800, presOut: 56900, prevRefill: 3200, presRefill: 4400, prevVtp: 102900, presVtp: 128100, actCib: 460.00, actRefill: 120.00 },
+            { machineId: 'P3', position: 'P3', zone: 'Main Bar Left', prevIn: 76500, presIn: 94200, prevOut: 61800, presOut: 75900, prevRefill: 4500, presRefill: 5800, prevVtp: 130400, presVtp: 158600, actCib: 490.00, actRefill: 130.00 },
+            { machineId: 'P4', position: 'P4', zone: 'Main Bar Centre', prevIn: 82200, presIn: 101800, prevOut: 65300, presOut: 80400, prevRefill: 4900, presRefill: 6400, prevVtp: 144500, presVtp: 175600, actCib: 591.95, actRefill: 150.00 },
+            { machineId: 'P5', position: 'P5', zone: 'Lounge Alcove', prevIn: 74330, presIn: 97694, prevOut: 62020, presOut: 79810, prevRefill: 4790, presRefill: 6580, prevVtp: 136332, presVtp: 173304, actCib: 736.40, actRefill: 179.00 },
+            { machineId: 'P6', position: 'P6', zone: 'Pool & Darts Area', prevIn: 45200, presIn: 60100, prevOut: 36100, presOut: 47900, prevRefill: 2700, presRefill: 3800, prevVtp: 80100, presVtp: 104300, actCib: 420.00, actRefill: 110.00 }
+          ]
+        }
+      ];
+    }
+
+    let state = {
+      machines: [...DEFAULT_MACHINES],
+      weeks: buildSampleWeeks()
+    };
+    let trendMode = 'weeks';
+    let trendChartInstance = null;
+    let positionChartInstance = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.machines) && Array.isArray(parsed.weeks)) {
+            state = parsed;
+            return;
+          }
+        }
+      } catch (e) {}
+      saveState();
+    }
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+      updateSidebarCounters();
+    }
+
+    // Exact Supplier Formulas (10p meter units => * 0.10)
+    function calcEntry(e) {
+      const cashIn = Math.max(0, (Number(e.presIn) - Number(e.prevIn)) * 0.10);
+      const cashOut = Math.max(0, (Number(e.presOut) - Number(e.prevOut)) * 0.10);
+      const expRefill = Math.max(0, (Number(e.presRefill) - Number(e.prevRefill)) * 0.10);
+      const vtp = Math.max(0, (Number(e.presVtp) - Number(e.prevVtp)) * 0.10);
+      const expNet = cashIn - cashOut;
+      const expCib = expNet + expRefill;
+      const actCib = Number(e.actCib) || 0;
+      const actRefill = Number(e.actRefill) || 0;
+      const actNet = actCib - actRefill;
+      const cibDiff = actCib - expCib;
+      // Exact supplier formula: =SUM(D40-D37+D38)/D40  =>  (VTP - CashIn + CashOut) / VTP
+      const payoutPct = vtp > 0 ? ((vtp - cashIn + cashOut) / vtp) * 100 : 0;
+      return { cashIn, cashOut, expRefill, vtp, expNet, expCib, actCib, actRefill, actNet, cibDiff, payoutPct };
+    }
+
+    function fmtGBP(val) {
+      const n = Number(val) || 0;
+      const sign = n < 0 ? '-' : '';
+      return sign + '£' + Math.abs(n).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function fmtPct(val) {
+      return (Number(val) || 0).toFixed(1) + '%';
+    }
+    function showToast(msg, type = 'success') {
+      const c = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const cls = type === 'error'
+        ? 'bg-red-600 text-white'
+        : type === 'info' ? 'bg-slate-800 text-white' : 'bg-emerald-600 text-white';
+      el.className = `${cls} px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold pointer-events-auto`;
+      el.textContent = msg;
+      c.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    // =========================================================================
+    // 3. NAVIGATION & FOLDABLE SIDEBAR
+    // =========================================================================
+    function toggleSidebar() {
+      const sidebar = document.getElementById('left-sidebar');
+      const shell = document.getElementById('app-shell');
+      const icon = document.getElementById('sidebar-toggle-icon');
+      const collapsed = sidebar.classList.toggle('sidebar-collapsed');
+      shell.classList.toggle('sidebar-is-collapsed', collapsed);
+      if (icon) icon.style.transform = collapsed ? 'rotate(180deg)' : 'rotate(0deg)';
+      try { localStorage.setItem('awp_sidebar_collapsed', collapsed ? '1' : '0'); } catch (e) {}
+    }
+    function applySavedSidebarState() {
+      try {
+        if (localStorage.getItem('awp_sidebar_collapsed') === '1') {
+          const sidebar = document.getElementById('left-sidebar');
+          const shell = document.getElementById('app-shell');
+          const icon = document.getElementById('sidebar-toggle-icon');
+          sidebar.classList.add('sidebar-collapsed');
+          shell.classList.add('sidebar-is-collapsed');
+          if (icon) icon.style.transform = 'rotate(180deg)';
+        }
+      } catch (e) {}
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById('tab-' + tabId);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-rail-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.className = active
+          ? 'nav-rail-btn w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-left text-sm font-semibold transition bg-blue-600 text-white shadow-sm'
+          : 'nav-rail-btn w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-left text-sm font-medium transition text-slate-700 hover:bg-slate-50';
+        const circle = btn.querySelector('.nav-icon-circle');
+        if (circle) {
+          circle.className = active
+            ? 'nav-icon-circle w-8 h-8 rounded-full flex items-center justify-center shrink-0 bg-white/20 text-white'
+            : 'nav-icon-circle w-8 h-8 rounded-full flex items-center justify-center shrink-0 bg-blue-50 text-blue-600';
+        }
+      });
+
+      if (tabId === 'dashboard') renderDashboard();
+      if (tabId === 'entry') renderEntryForm();
+      if (tabId === 'fleet') renderFleetTab();
+      if (tabId === 'history') renderHistoryTab();
+      if (tabId === 'reports') { populateReportSelectors(); renderPrintableReport(); }
+    }
+
+    function updateSidebarCounters() {
+      const mc = document.getElementById('rail-machine-count');
+      const wc = document.getElementById('rail-week-count');
+      if (mc) mc.textContent = state.machines.length;
+      if (wc) wc.textContent = state.weeks.length;
+      const banner = document.getElementById('sample-data-banner');
+      if (banner) {
+        banner.classList.toggle('hidden', !state.weeks.some(w => w.isSample));
+      }
+    }
+
+    function updateHeaderFyPill() {
+      const todayIso = formatIsoDate(new Date());
+      const info = getFyInfoForDate(todayIso);
+      const txt = document.getElementById('header-fy-text');
+      if (txt) txt.textContent = `FY 2026/27 · ${info.periodLabel} W${info.weekInPeriod}`;
+    }
+
+    function openFyCalendarModal() {
+      const tbody = document.getElementById('fy-modal-tbody');
+      tbody.innerHTML = FY_SCHEDULE.periods.map(p => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-3 py-2 font-semibold text-blue-700">${p.periodLabel}</td>
+          <td class="px-3 py-2">${p.length} weeks</td>
+          <td class="px-3 py-2 text-slate-600">Wk ${p.startFyWk}–${p.endFyWk}</td>
+          <td class="px-3 py-2 tabular-nums text-slate-600">${p.startDate}</td>
+          <td class="px-3 py-2 tabular-nums text-slate-600">${p.endDate}</td>
+        </tr>
+      `).join('');
+      document.getElementById('fy-modal').classList.remove('hidden');
+    }
+    function closeFyCalendarModal() {
+      document.getElementById('fy-modal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 4. DASHBOARD OVERVIEW & CHARTS
+    // =========================================================================
+    function populateDashboardFilters() {
+      const pSel = document.getElementById('dash-period-filter');
+      const wSel = document.getElementById('dash-week-filter');
+      const prevP = pSel.value;
+      const prevW = wSel.value;
+
+      pSel.innerHTML = `<option value="ALL">All FY Periods</option>` +
+        FY_SCHEDULE.periods.map(p => `<option value="${p.period}">${p.periodLabel} (${p.length} wks)</option>`).join('');
+      if ([...pSel.options].some(o => o.value === prevP)) pSel.value = prevP;
+
+      const sortedWeeks = [...state.weeks].sort((a, b) => b.date.localeCompare(a.date));
+      wSel.innerHTML = `<option value="ALL">All Stored Weeks (${sortedWeeks.length})</option>` +
+        sortedWeeks.map(w => {
+          const fy = getFyInfoForDate(w.date);
+          return `<option value="${w.id}">${w.date} · ${fy.periodLabel} W${fy.weekInPeriod}</option>`;
+        }).join('');
+      if ([...wSel.options].some(o => o.value === prevW)) wSel.value = prevW;
+    }
+
+    function setTrendMode(mode) {
+      trendMode = mode;
+      document.getElementById('btn-trend-weeks').className = mode === 'weeks' ? 'px-2.5 py-1 rounded-md bg-white text-blue-600 shadow-sm' : 'px-2.5 py-1 rounded-md text-slate-600';
+      document.getElementById('btn-trend-periods').className = mode === 'periods' ? 'px-2.5 py-1 rounded-md bg-white text-blue-600 shadow-sm' : 'px-2.5 py-1 rounded-md text-slate-600';
+      renderDashboard();
+    }
+
+    function renderDashboard() {
+      updateSidebarCounters();
+      populateDashboardFilters();
+
+      const pFilter = document.getElementById('dash-period-filter').value;
+      const wFilter = document.getElementById('dash-week-filter').value;
+
+      let filteredWeeks = [...state.weeks].sort((a, b) => a.date.localeCompare(b.date));
+      if (pFilter !== 'ALL') {
+        filteredWeeks = filteredWeeks.filter(w => getFyInfoForDate(w.date).period === Number(pFilter));
+      }
+      if (wFilter !== 'ALL') {
+        filteredWeeks = filteredWeeks.filter(w => w.id === wFilter);
+      }
+
+      let totNet = 0, totIn = 0, totOut = 0, totVtp = 0, totCibDiff = 0;
+      const machineAgg = {};
+      const zoneAgg = {};
+
+      state.machines.forEach(m => {
+        machineAgg[m.id] = { machine: m, cashIn: 0, netTake: 0, cibDiff: 0, vtp: 0, cashOut: 0, weeks: 0 };
+      });
+
+      filteredWeeks.forEach(w => {
+        w.entries.forEach(e => {
+          const c = calcEntry(e);
+          totNet += c.actNet;
+          totIn += c.cashIn;
+          totOut += c.cashOut;
+          totVtp += c.vtp;
+          totCibDiff += c.cibDiff;
+          if (!machineAgg[e.machineId]) {
+            machineAgg[e.machineId] = { machine: { id: e.machineId, position: e.position, name: e.machineId, zone: e.zone || 'Floor' }, cashIn: 0, netTake: 0, cibDiff: 0, vtp: 0, cashOut: 0, weeks: 0 };
+          }
+          const ma = machineAgg[e.machineId];
+          ma.cashIn += c.cashIn;
+          ma.netTake += c.actNet;
+          ma.cibDiff += c.cibDiff;
+          ma.vtp += c.vtp;
+          ma.cashOut += c.cashOut;
+          ma.weeks += 1;
+
+          const z = e.zone || (ma.machine && ma.machine.zone) || 'Main Floor';
+          if (!zoneAgg[z]) zoneAgg[z] = { net: 0, count: 0 };
+          zoneAgg[z].net += c.actNet;
+          zoneAgg[z].count += 1;
+        });
+      });
+
+      const wkCount = filteredWeeks.length;
+      const avgNetWk = wkCount > 0 ? totNet / wkCount : 0;
+      const venuePayout = totVtp > 0 ? ((totVtp - totIn + totOut) / totVtp) * 100 : 0;
+
+      document.getElementById('kpi-net-take').textContent = fmtGBP(totNet);
+      document.getElementById('kpi-net-sub').textContent = `Avg ${fmtGBP(avgNetWk)} / week (${wkCount} wk${wkCount === 1 ? '' : 's'})`;
+      document.getElementById('kpi-payout-pct').textContent = fmtPct(venuePayout);
+      const cibEl = document.getElementById('kpi-cib-diff');
+      cibEl.textContent = fmtGBP(totCibDiff);
+      cibEl.className = `text-2xl font-bold tabular-nums mt-1 ${totCibDiff < -0.01 ? 'text-red-600' : 'text-emerald-600'}`;
+
+      const ranked = Object.values(machineAgg).sort((a, b) => b.netTake - a.netTake);
+      if (ranked.length > 0 && ranked[0].weeks > 0) {
+        document.getElementById('kpi-top-machine').textContent = `${ranked[0].machine.position} · ${ranked[0].machine.name.split(' ')[0]}`;
+        document.getElementById('kpi-top-sub').textContent = `${fmtGBP(ranked[0].netTake)} net`;
+      } else {
+        document.getElementById('kpi-top-machine').textContent = '—';
+        document.getElementById('kpi-top-sub').textContent = 'No data yet';
+      }
+
+      // Leaderboard table
+      const lb = document.getElementById('leaderboard-tbody');
+      if (ranked.length === 0 || wkCount === 0) {
+        lb.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-slate-400">No collection data for the selected filter.</td></tr>`;
+      } else {
+        lb.innerHTML = ranked.map((r, i) => {
+          const avg = r.weeks > 0 ? r.netTake / r.weeks : 0;
+          const pay = r.vtp > 0 ? ((r.vtp - r.cashIn + r.cashOut) / r.vtp) * 100 : 0;
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="px-4 py-2.5 font-bold text-slate-500">#${i + 1}</td>
+              <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 text-xs font-bold">${r.machine.position}</span></td>
+              <td class="px-4 py-2.5 font-semibold text-slate-900">${r.machine.name}</td>
+              <td class="px-4 py-2.5 text-right tabular-nums">${fmtGBP(r.cashIn)}</td>
+              <td class="px-4 py-2.5 text-right tabular-nums font-bold text-slate-900">${fmtGBP(r.netTake)}</td>
+              <td class="px-4 py-2.5 text-right tabular-nums text-slate-600">${fmtGBP(avg)}</td>
+              <td class="px-4 py-2.5 text-right tabular-nums font-semibold ${r.cibDiff < -0.01 ? 'text-red-600' : 'text-emerald-600'}">${fmtGBP(r.cibDiff)}</td>
+              <td class="px-4 py-2.5 text-right tabular-nums">${fmtPct(pay)}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // Period Summary table
+      const pMap = {};
+      state.weeks.forEach(w => {
+        const fy = getFyInfoForDate(w.date);
+        if (!pMap[fy.periodLabel]) pMap[fy.periodLabel] = { label: fy.periodLabel, weeks: 0, net: 0, cibDiff: 0, vtp: 0, cashIn: 0, cashOut: 0 };
+        const pm = pMap[fy.periodLabel];
+        pm.weeks++;
+        w.entries.forEach(e => {
+          const c = calcEntry(e);
+          pm.net += c.actNet; pm.cibDiff += c.cibDiff; pm.vtp += c.vtp; pm.cashIn += c.cashIn; pm.cashOut += c.cashOut;
+        });
+      });
+      const ptbody = document.getElementById('period-summary-tbody');
+      const pRows = Object.values(pMap);
+      if (pRows.length === 0) {
+        ptbody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-400">No periods logged yet.</td></tr>`;
+      } else {
+        ptbody.innerHTML = pRows.map(p => {
+          const avg = p.weeks > 0 ? p.net / p.weeks : 0;
+          const pay = p.vtp > 0 ? ((p.vtp - p.cashIn + p.cashOut) / p.vtp) * 100 : 0;
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="px-4 py-2.5 font-bold text-blue-700">${p.label}</td>
+              <td class="px-4 py-2.5 text-slate-600">${p.weeks} week${p.weeks === 1 ? '' : 's'}</td>
+              <td class="px-4 py-2.5 text-right tabular-nums font-bold">${fmtGBP(p.net)}</td>
+              <td class="px-4 py-2.5 text-right tabular-nums">${fmtGBP(avg)}</td>
+              <td class="px-4 py-2.5 text-right tabular-nums font-semibold ${p.cibDiff < -0.01 ? 'text-red-600' : 'text-emerald-600'}">${fmtGBP(p.cibDiff)}</td>
+              <td class="px-4 py-2.5 text-right tabular-nums">${fmtPct(pay)}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      renderCharts(filteredWeeks, zoneAgg);
+    }
+
+    function renderCharts(filteredWeeks, zoneAgg) {
+      const tWrap = document.getElementById('trend-chart-wrap');
+      const pWrap = document.getElementById('position-chart-wrap');
+      if (typeof Chart === 'undefined') {
+        tWrap.innerHTML = `<div class="offline-chart-fallback">Charts require an online connection (Chart.js). All KPIs, entry math, reports &amp; backups still work offline.</div>`;
+        pWrap.innerHTML = `<div class="offline-chart-fallback">Position chart unavailable offline.</div>`;
+        return;
+      }
+
+      // Trend chart
+      let labels = [], dataPts = [];
+      if (trendMode === 'weeks') {
+        filteredWeeks.forEach(w => {
+          const fy = getFyInfoForDate(w.date);
+          labels.push(`${fy.periodLabel} W${fy.weekInPeriod}`);
+          dataPts.push(w.entries.reduce((s, e) => s + calcEntry(e).actNet, 0));
+        });
+      } else {
+        const pm = {};
+        filteredWeeks.forEach(w => {
+          const fy = getFyInfoForDate(w.date);
+          if (!pm[fy.periodLabel]) pm[fy.periodLabel] = { sum: 0, n: 0 };
+          pm[fy.periodLabel].sum += w.entries.reduce((s, e) => s + calcEntry(e).actNet, 0);
+          pm[fy.periodLabel].n += 1;
+        });
+        Object.keys(pm).forEach(k => {
+          labels.push(k);
+          dataPts.push(pm[k].sum / pm[k].n);
+        });
+      }
+      if (trendChartInstance) trendChartInstance.destroy();
+      const tCanvas = document.getElementById('trendChart');
+      if (tCanvas) {
+        trendChartInstance = new Chart(tCanvas, {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [{
+              label: trendMode === 'weeks' ? 'Weekly Net Take (£)' : 'Avg Net / Week (£)',
+              data: dataPts,
+              borderColor: '#2563eb',
+              backgroundColor: 'rgba(37, 99, 235, 0.1)',
+              fill: true,
+              tension: 0.3,
+              borderWidth: 2.5,
+              pointRadius: 4
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true } }
+          }
+        });
+      }
+
+      // Position Yield chart
+      const zLabels = Object.keys(zoneAgg);
+      const zData = zLabels.map(z => zoneAgg[z].net / Math.max(1, zoneAgg[z].count));
+      if (positionChartInstance) positionChartInstance.destroy();
+      const pCanvas = document.getElementById('positionChart');
+      if (pCanvas) {
+        positionChartInstance = new Chart(pCanvas, {
+          type: 'bar',
+          data: {
+            labels: zLabels,
+            datasets: [{
+              label: 'Avg Net £/Wk',
+              data: zData,
+              backgroundColor: '#2563eb',
+              borderRadius: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true } }
+          }
+        });
+      }
+    }
+
+    // =========================================================================
+    // 5. WEEKLY COLLECTION ENTRY (EXACT SUPPLIER SHEET)
+    // =========================================================================
+    function populateEntryFyDropdown() {
+      const sel = document.getElementById('entry-fy-week-select');
+      if (!sel) return;
+      sel.innerHTML = FY_SCHEDULE.weeks.map(w =>
+        `<option value="${w.startDate}">${w.label} — ${w.startDate}</option>`
+      ).join('');
+    }
+    function onSelectFyWeekDropdown() {
+      const val = document.getElementById('entry-fy-week-select').value;
+      document.getElementById('entry-date').value = val;
+      updateEntryFyBadge();
+    }
+    function onEntryDateChange() {
+      updateEntryFyBadge();
+    }
+    function updateEntryFyBadge() {
+      const d = document.getElementById('entry-date').value;
+      const fy = getFyInfoForDate(d);
+      const badge = document.getElementById('entry-fy-inline-badge');
+      if (badge) badge.textContent = `FY 2026/27 · ${fy.periodLabel} W${fy.weekInPeriod} (Wk ${fy.fyWeek}/53)`;
+    }
+
+    function getLatestMeterMap() {
+      const map = {};
+      const sorted = [...state.weeks].sort((a, b) => b.date.localeCompare(a.date));
+      if (sorted.length > 0) {
+        sorted[0].entries.forEach(e => { map[e.machineId] = e; });
+      }
+      return map;
+    }
+
+    function renderEntryForm() {
+      populateEntryFyDropdown();
+      const dateInput = document.getElementById('entry-date');
+      if (!dateInput.value) dateInput.value = '2026-12-14';
+      updateEntryFyBadge();
+
+      const lastMap = getLatestMeterMap();
+      const container = document.getElementById('entry-cards-container');
+      container.innerHTML = state.machines.map(m => {
+        const last = lastMap[m.id] || {};
+        return `
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden" data-machine-card="${m.id}">
+            <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-xs font-bold">${m.position}</span>
+                <div>
+                  <h3 class="text-sm font-bold text-slate-900">${m.name}</h3>
+                  <p class="text-xs text-slate-500">Zone: ${m.zone}</p>
+                </div>
+              </div>
+              <div class="text-right">
+                <span class="text-xs text-slate-500">Payout %:</span>
+                <strong id="out-payout-${m.id}" class="text-sm font-bold text-blue-700 tabular-nums ml-1">0.0%</strong>
+              </div>
+            </div>
+
+            <div class="p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+              <!-- Meters (10p units) -->
+              <div class="lg:col-span-7 overflow-x-auto">
+                <table class="text-xs sm:text-sm">
+                  <thead class="text-slate-500 uppercase text-[11px] border-b border-slate-200">
+                    <tr>
+                      <th class="py-1.5 text-left">Meter (10p units)</th>
+                      <th class="py-1.5 text-right">Previous</th>
+                      <th class="py-1.5 text-right">Present</th>
+                      <th class="py-1.5 text-right">Cash Total</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    <tr>
+                      <td class="py-2 font-medium">Cash In - Meter</td>
+                      <td class="py-1.5 pl-2"><input type="number" id="in-prevIn-${m.id}" value="${last.presIn || 0}" oninput="recalcLive()" class="w-24 sm:w-28 ml-auto block rounded border border-slate-200 px-2 py-1 text-right tabular-nums" /></td>
+                      <td class="py-1.5 pl-2"><input type="number" id="in-presIn-${m.id}" value="${last.presIn || 0}" oninput="recalcLive()" class="w-24 sm:w-28 ml-auto block rounded border border-blue-300 bg-blue-50/40 px-2 py-1 text-right tabular-nums font-semibold" /></td>
+                      <td id="out-cashIn-${m.id}" class="py-2 text-right tabular-nums font-semibold">£0.00</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2 font-medium">Cash Out - Meter</td>
+                      <td class="py-1.5 pl-2"><input type="number" id="in-prevOut-${m.id}" value="${last.presOut || 0}" oninput="recalcLive()" class="w-24 sm:w-28 ml-auto block rounded border border-slate-200 px-2 py-1 text-right tabular-nums" /></td>
+                      <td class="py-1.5 pl-2"><input type="number" id="in-presOut-${m.id}" value="${last.presOut || 0}" oninput="recalcLive()" class="w-24 sm:w-28 ml-auto block rounded border border-blue-300 bg-blue-50/40 px-2 py-1 text-right tabular-nums font-semibold" /></td>
+                      <td id="out-cashOut-${m.id}" class="py-2 text-right tabular-nums font-semibold">£0.00</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2 font-medium">Refill - Meter</td>
+                      <td class="py-1.5 pl-2"><input type="number" id="in-prevRefill-${m.id}" value="${last.presRefill || 0}" oninput="recalcLive()" class="w-24 sm:w-28 ml-auto block rounded border border-slate-200 px-2 py-1 text-right tabular-nums" /></td>
+                      <td class="py-1.5 pl-2"><input type="number" id="in-presRefill-${m.id}" value="${last.presRefill || 0}" oninput="recalcLive()" class="w-24 sm:w-28 ml-auto block rounded border border-blue-300 bg-blue-50/40 px-2 py-1 text-right tabular-nums font-semibold" /></td>
+                      <td id="out-expRefill-${m.id}" class="py-2 text-right tabular-nums font-semibold">£0.00</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2 font-medium">VTP - Meter</td>
+                      <td class="py-1.5 pl-2"><input type="number" id="in-prevVtp-${m.id}" value="${last.presVtp || 0}" oninput="recalcLive()" class="w-24 sm:w-28 ml-auto block rounded border border-slate-200 px-2 py-1 text-right tabular-nums" /></td>
+                      <td class="py-1.5 pl-2"><input type="number" id="in-presVtp-${m.id}" value="${last.presVtp || 0}" oninput="recalcLive()" class="w-24 sm:w-28 ml-auto block rounded border border-blue-300 bg-blue-50/40 px-2 py-1 text-right tabular-nums font-semibold" /></td>
+                      <td id="out-vtp-${m.id}" class="py-2 text-right tabular-nums font-semibold">£0.00</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Expected vs Actual Reconciliation -->
+              <div class="lg:col-span-5 bg-slate-50 rounded-xl border border-slate-200 p-3">
+                <table class="text-xs sm:text-sm">
+                  <thead class="text-slate-500 uppercase text-[11px] border-b border-slate-200">
+                    <tr>
+                      <th class="py-1 text-left">Reconciliation</th>
+                      <th class="py-1 text-right">Expected</th>
+                      <th class="py-1 text-right">Actual (£)</th>
+                      <th class="py-1 text-right">Diff</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-200/70">
+                    <tr>
+                      <td class="py-2 font-semibold">Cash in Box</td>
+                      <td id="out-expCib-${m.id}" class="py-2 text-right tabular-nums">£0.00</td>
+                      <td class="py-1.5 pl-2"><input type="number" step="0.01" id="in-actCib-${m.id}" value="0.00" oninput="recalcLive()" class="w-24 ml-auto block rounded border border-sky-400 bg-sky-50 px-2 py-1 text-right tabular-nums font-semibold" /></td>
+                      <td id="out-cibDiff-${m.id}" class="py-2 text-right tabular-nums font-bold text-emerald-600">£0.00</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2 font-semibold">Refill</td>
+                      <td id="out-expRef2-${m.id}" class="py-2 text-right tabular-nums">£0.00</td>
+                      <td class="py-1.5 pl-2"><input type="number" step="0.01" id="in-actRefill-${m.id}" value="0.00" oninput="recalcLive()" class="w-24 ml-auto block rounded border border-sky-400 bg-sky-50 px-2 py-1 text-right tabular-nums font-semibold" /></td>
+                      <td id="out-refDiff-${m.id}" class="py-2 text-right tabular-nums">£0.00</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2 font-bold text-slate-900">Net Take</td>
+                      <td id="out-expNet-${m.id}" class="py-2 text-right tabular-nums font-semibold">£0.00</td>
+                      <td id="out-actNet-${m.id}" class="py-2 text-right tabular-nums font-bold text-blue-700">£0.00</td>
+                      <td id="out-netDiff-${m.id}" class="py-2 text-right tabular-nums font-semibold">£0.00</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      recalcLive();
+    }
+
+    function carryOverLastMeters() {
+      const lastMap = getLatestMeterMap();
+      state.machines.forEach(m => {
+        const l = lastMap[m.id];
+        if (!l) return;
+        document.getElementById(`in-prevIn-${m.id}`).value = l.presIn || 0;
+        document.getElementById(`in-prevOut-${m.id}`).value = l.presOut || 0;
+        document.getElementById(`in-prevRefill-${m.id}`).value = l.presRefill || 0;
+        document.getElementById(`in-prevVtp-${m.id}`).value = l.presVtp || 0;
+      });
+      recalcLive();
+      showToast('Previous meter readings carried over', 'info');
+    }
+
+    function readMachineInputs(mId) {
+      const g = id => Number(document.getElementById(id)?.value) || 0;
+      return {
+        machineId: mId,
+        prevIn: g(`in-prevIn-${mId}`),
+        presIn: g(`in-presIn-${mId}`),
+        prevOut: g(`in-prevOut-${mId}`),
+        presOut: g(`in-presOut-${mId}`),
+        prevRefill: g(`in-prevRefill-${mId}`),
+        presRefill: g(`in-presRefill-${mId}`),
+        prevVtp: g(`in-prevVtp-${mId}`),
+        presVtp: g(`in-presVtp-${mId}`),
+        actCib: g(`in-actCib-${mId}`),
+        actRefill: g(`in-actRefill-${mId}`)
+      };
+    }
+
+    function recalcLive() {
+      let sExpCib = 0, sActCib = 0, sNet = 0, sIn = 0, sOut = 0, sVtp = 0;
+      state.machines.forEach(m => {
+        const e = readMachineInputs(m.id);
+        const c = calcEntry(e);
+        sExpCib += c.expCib;
+        sActCib += c.actCib;
+        sNet += c.actNet;
+        sIn += c.cashIn;
+        sOut += c.cashOut;
+        sVtp += c.vtp;
+
+        const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+        setTxt(`out-cashIn-${m.id}`, fmtGBP(c.cashIn));
+        setTxt(`out-cashOut-${m.id}`, fmtGBP(c.cashOut));
+        setTxt(`out-expRefill-${m.id}`, fmtGBP(c.expRefill));
+        setTxt(`out-vtp-${m.id}`, fmtGBP(c.vtp));
+        setTxt(`out-expCib-${m.id}`, fmtGBP(c.expCib));
+        setTxt(`out-expRef2-${m.id}`, fmtGBP(c.expRefill));
+        setTxt(`out-expNet-${m.id}`, fmtGBP(c.expNet));
+        setTxt(`out-actNet-${m.id}`, fmtGBP(c.actNet));
+        setTxt(`out-refDiff-${m.id}`, fmtGBP(c.actRefill - c.expRefill));
+        setTxt(`out-netDiff-${m.id}`, fmtGBP(c.actNet - c.expNet));
+        setTxt(`out-payout-${m.id}`, fmtPct(c.payoutPct));
+
+        const diffEl = document.getElementById(`out-cibDiff-${m.id}`);
+        if (diffEl) {
+          diffEl.textContent = fmtGBP(c.cibDiff);
+          diffEl.className = `py-2 text-right tabular-nums font-bold ${c.cibDiff < -0.01 ? 'text-red-600' : 'text-emerald-600'}`;
+        }
+      });
+
+      const sDiff = sActCib - sExpCib;
+      const sPay = sVtp > 0 ? ((sVtp - sIn + sOut) / sVtp) * 100 : 0;
+      document.getElementById('sticky-exp-cib').textContent = fmtGBP(sExpCib);
+      document.getElementById('sticky-act-cib').textContent = fmtGBP(sActCib);
+      const sd = document.getElementById('sticky-cib-diff');
+      sd.textContent = fmtGBP(sDiff);
+      sd.className = `tabular-nums ${sDiff < -0.01 ? 'text-red-600' : 'text-emerald-600'}`;
+      document.getElementById('sticky-net-take').textContent = fmtGBP(sNet);
+      document.getElementById('sticky-payout').textContent = fmtPct(sPay);
+    }
+
+    function saveWeeklyCollection() {
+      const date = document.getElementById('entry-date').value;
+      if (!date) { showToast('Please choose a collection date', 'error'); return; }
+      const collector = document.getElementById('entry-collector').value.trim() || 'Manager';
+      const notes = document.getElementById('entry-notes').value.trim();
+
+      const entries = state.machines.map(m => ({
+        ...readMachineInputs(m.id),
+        position: m.position,
+        zone: m.zone
+      }));
+
+      const weekObj = { id: 'wk-' + date, date, collector, notes, isSample: false, entries };
+      const idx = state.weeks.findIndex(w => w.date === date);
+      if (idx >= 0) state.weeks[idx] = weekObj;
+      else state.weeks.push(weekObj);
+
+      saveState();
+      showToast(`Saved collection for ${date}`);
+      switchTab('dashboard');
+    }
+
+    // =========================================================================
+    // 6. MACHINES & POSITIONS TAB
+    // =========================================================================
+    function renderFleetTab() {
+      const grid = document.getElementById('fleet-cards-grid');
+      grid.innerHTML = state.machines.map(m => `
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-xs font-bold">${m.position}</span>
+            <span class="text-xs font-semibold text-slate-400">Active</span>
+          </div>
+          <h3 class="text-sm font-bold text-slate-900">${m.name}</h3>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">Floor Zone</label>
+            <input type="text" value="${m.zone}" onchange="updateMachineZone('${m.id}', this.value)" class="w-full rounded-lg border border-slate-200 px-3 py-1.5 text-sm" />
+          </div>
+        </div>
+      `).join('');
+    }
+    function updateMachineZone(id, newZone) {
+      const m = state.machines.find(x => x.id === id);
+      if (m) {
+        m.zone = newZone.trim() || 'Main Floor';
+        saveState();
+        showToast(`Updated ${m.position} floor zone`);
+      }
+    }
+
+    // =========================================================================
+    // 7. HISTORY & COMPARE TAB
+    // =========================================================================
+    function renderHistoryTab() {
+      const sorted = [...state.weeks].sort((a, b) => b.date.localeCompare(a.date));
+      const tbody = document.getElementById('history-tbody');
+      if (sorted.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-slate-400">No saved weekly collections yet.</td></tr>`;
+      } else {
+        tbody.innerHTML = sorted.map(w => {
+          const fy = getFyInfoForDate(w.date);
+          let exp = 0, act = 0, net = 0, cIn = 0, cOut = 0, vtp = 0;
+          w.entries.forEach(e => {
+            const c = calcEntry(e);
+            exp += c.expCib; act += c.actCib; net += c.actNet; cIn += c.cashIn; cOut += c.cashOut; vtp += c.vtp;
+          });
+          const diff = act - exp;
+          const pay = vtp > 0 ? ((vtp - cIn + cOut) / vtp) * 100 : 0;
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="px-4 py-2.5 font-semibold text-slate-900 tabular-nums">${w.date}</td>
+              <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 text-xs font-semibold">${fy.periodLabel} W${fy.weekInPeriod}</span></td>
+              <td class="px-4 py-2.5 text-right tabular-nums">${fmtGBP(exp)}</td>
+              <td class="px-4 py-2.5 text-right tabular-nums">${fmtGBP(act)}</td>
+              <td class="px-4 py-2.5 text-right tabular-nums font-semibold ${diff < -0.01 ? 'text-red-600' : 'text-emerald-600'}">${fmtGBP(diff)}</td>
+              <td class="px-4 py-2.5 text-right tabular-nums font-bold">${fmtGBP(net)}</td>
+              <td class="px-4 py-2.5 text-right tabular-nums">${fmtPct(pay)}</td>
+              <td class="px-4 py-2.5 text-right space-x-1.5">
+                <button type="button" onclick="openReportView('correction', '${w.id}')" class="px-2.5 py-1 rounded border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">Print Sheet</button>
+                <button type="button" onclick="deleteWeek('${w.id}')" class="px-2.5 py-1 rounded border border-red-200 bg-red-50 hover:bg-red-100 text-xs font-semibold text-red-700">Delete</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      const selA = document.getElementById('compare-week-a');
+      const selB = document.getElementById('compare-week-b');
+      const opts = sorted.map(w => `<option value="${w.id}">${w.date} (${getFyInfoForDate(w.date).periodLabel} W${getFyInfoForDate(w.date).weekInPeriod})</option>`).join('');
+      selA.innerHTML = opts;
+      selB.innerHTML = opts;
+      if (sorted.length > 1) selB.selectedIndex = 1;
+      renderWeekComparison();
+    }
+
+    function renderWeekComparison() {
+      const idA = document.getElementById('compare-week-a').value;
+      const idB = document.getElementById('compare-week-b').value;
+      const badge = document.getElementById('compare-delta-badge');
+      const wA = state.weeks.find(w => w.id === idA);
+      const wB = state.weeks.find(w => w.id === idB);
+      if (!wA || !wB) { badge.textContent = 'Select two weeks'; return; }
+      const netA = wA.entries.reduce((s, e) => s + calcEntry(e).actNet, 0);
+      const netB = wB.entries.reduce((s, e) => s + calcEntry(e).actNet, 0);
+      const diff = netA - netB;
+      badge.innerHTML = `Net Delta: <span class="${diff >= 0 ? 'text-emerald-600' : 'text-red-600'} font-bold">${diff >= 0 ? '+' : ''}${fmtGBP(diff)}</span>`;
+    }
+
+    function deleteWeek(id) {
+      state.weeks = state.weeks.filter(w => w.id !== id);
+      saveState();
+      renderHistoryTab();
+      showToast('Collection week removed', 'info');
+    }
+
+    function clearSampleWeeksKeepFleet() {
+      state.weeks = state.weeks.filter(w => !w.isSample);
+      saveState();
+      renderDashboard();
+      showToast('Sample weeks cleared — your 5 machines are kept');
+    }
+
+    // =========================================================================
+    // 8. PRINTABLE A4 REPORTS
+    // =========================================================================
+    function populateReportSelectors() {
+      const sel = document.getElementById('report-week-select');
+      const sorted = [...state.weeks].sort((a, b) => b.date.localeCompare(a.date));
+      sel.innerHTML = sorted.map(w => {
+        const fy = getFyInfoForDate(w.date);
+        return `<option value="${w.id}">${w.date} · ${fy.periodLabel} W${fy.weekInPeriod}</option>`;
+      }).join('');
+    }
+    function openReportView(type, weekId) {
+      switchTab('reports');
+      document.getElementById('report-type').value = type;
+      if (weekId) document.getElementById('report-week-select').value = weekId;
+      renderPrintableReport();
+    }
+
+    function buildCorrectionSheetHtml(week, includeMeters) {
+      if (!week) return `<div class="print-sheet text-slate-500">No week selected to print.</div>`;
+      const fy = getFyInfoForDate(week.date);
+      let sExp = 0, sAct = 0, sNet = 0, sIn = 0, sOut = 0, sVtp = 0;
+      const rows = week.entries.map(e => {
+        const m = state.machines.find(x => x.id === e.machineId) || { position: e.position, name: e.machineId };
+        const c = calcEntry(e);
+        sExp += c.expCib; sAct += c.actCib; sNet += c.actNet; sIn += c.cashIn; sOut += c.cashOut; sVtp += c.vtp;
+        return `
+          <tr>
+            <td class="border border-slate-200 px-2 py-1.5 font-bold">${m.position}</td>
+            <td class="border border-slate-200 px-2 py-1.5">${m.name}</td>
+            <td class="border border-slate-200 px-2 py-1.5 text-right tabular-nums">${fmtGBP(c.expCib)}</td>
+            <td class="border border-slate-200 px-2 py-1.5 text-right tabular-nums">${fmtGBP(c.actCib)}</td>
+            <td class="border border-slate-200 px-2 py-1.5 text-right tabular-nums font-bold ${c.cibDiff < -0.01 ? 'text-red-600' : 'text-emerald-700'}">${fmtGBP(c.cibDiff)}</td>
+            <td class="border border-slate-200 px-2 py-1.5 text-right tabular-nums font-semibold">${fmtGBP(c.actNet)}</td>
+            <td class="border border-slate-200 px-2 py-1.5 text-right tabular-nums">${fmtPct(c.payoutPct)}</td>
+          </tr>
+        `;
+      }).join('');
+      const sDiff = sAct - sExp;
+      const sPay = sVtp > 0 ? ((sVtp - sIn + sOut) / sVtp) * 100 : 0;
+
+      const meterHtml = includeMeters ? `
+        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-600 mt-5 mb-2">10p Meter Readings Audit Log (Previous vs. Present)</h4>
+        <table class="text-[11px] border border-slate-200">
+          <thead class="bg-slate-100">
+            <tr>
+              <th class="border border-slate-200 px-2 py-1 text-left">Pos</th>
+              <th class="border border-slate-200 px-2 py-1 text-right">In (Prev→Pres)</th>
+              <th class="border border-slate-200 px-2 py-1 text-right">Out (Prev→Pres)</th>
+              <th class="border border-slate-200 px-2 py-1 text-right">Refill (Prev→Pres)</th>
+              <th class="border border-slate-200 px-2 py-1 text-right">VTP (Prev→Pres)</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${week.entries.map(e => `
+              <tr>
+                <td class="border border-slate-200 px-2 py-1 font-bold">${e.position}</td>
+                <td class="border border-slate-200 px-2 py-1 text-right tabular-nums">${e.prevIn} → ${e.presIn}</td>
+                <td class="border border-slate-200 px-2 py-1 text-right tabular-nums">${e.prevOut} → ${e.presOut}</td>
+                <td class="border border-slate-200 px-2 py-1 text-right tabular-nums">${e.prevRefill} → ${e.presRefill}</td>
+                <td class="border border-slate-200 px-2 py-1 text-right tabular-nums">${e.prevVtp} → ${e.presVtp}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      ` : '';
+
+      return `
+        <div class="print-sheet space-y-4">
+          <div class="flex items-start justify-between border-b-2 border-slate-900 pb-3">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">AWP Weekly Collection &amp; Correction Sheet</h2>
+              <p class="text-xs text-slate-600">Site 2314 · The Lord Wilson · FY 2026/27 ${fy.periodLabel} W${fy.weekInPeriod} (Wk ${fy.fyWeek}/53)</p>
+            </div>
+            <div class="text-right text-xs">
+              <p><strong>Date:</strong> ${week.date}</p>
+              <p><strong>Collected By:</strong> ${week.collector || '—'}</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-5 gap-2 text-center">
+            <div class="border border-slate-200 rounded-lg p-2 bg-slate-50"><p class="text-[10px] uppercase text-slate-500">Expected CIB</p><p class="text-sm font-bold tabular-nums">${fmtGBP(sExp)}</p></div>
+            <div class="border border-slate-200 rounded-lg p-2 bg-slate-50"><p class="text-[10px] uppercase text-slate-500">Actual CIB</p><p class="text-sm font-bold tabular-nums">${fmtGBP(sAct)}</p></div>
+            <div class="border border-slate-200 rounded-lg p-2 bg-slate-50"><p class="text-[10px] uppercase text-slate-500">CIB Diff</p><p class="text-sm font-bold tabular-nums ${sDiff < -0.01 ? 'text-red-600' : 'text-emerald-700'}">${fmtGBP(sDiff)}</p></div>
+            <div class="border border-slate-200 rounded-lg p-2 bg-slate-50"><p class="text-[10px] uppercase text-slate-500">Actual Net Take</p><p class="text-sm font-bold tabular-nums text-blue-700">${fmtGBP(sNet)}</p></div>
+            <div class="border border-slate-200 rounded-lg p-2 bg-slate-50"><p class="text-[10px] uppercase text-slate-500">Payout %</p><p class="text-sm font-bold tabular-nums">${fmtPct(sPay)}</p></div>
+          </div>
+
+          <table class="text-xs border border-slate-200">
+            <thead class="bg-slate-100">
+              <tr>
+                <th class="border border-slate-200 px-2 py-1.5 text-left">Pos</th>
+                <th class="border border-slate-200 px-2 py-1.5 text-left">Machine Name</th>
+                <th class="border border-slate-200 px-2 py-1.5 text-right">Exp CIB</th>
+                <th class="border border-slate-200 px-2 py-1.5 text-right">Act CIB</th>
+                <th class="border border-slate-200 px-2 py-1.5 text-right">Variance</th>
+                <th class="border border-slate-200 px-2 py-1.5 text-right">Net Take</th>
+                <th class="border border-slate-200 px-2 py-1.5 text-right">Payout %</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+
+          ${meterHtml}
+
+          <div class="pt-4 grid grid-cols-3 gap-6 text-xs text-slate-600">
+            <div class="border-t border-slate-400 pt-1">Counted By Signature</div>
+            <div class="border-t border-slate-400 pt-1">General Manager Verification</div>
+            <div class="border-t border-slate-400 pt-1">Safe / Banking Reference</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildPerformanceSheetHtml() {
+      const agg = {};
+      state.machines.forEach(m => { agg[m.id] = { m, net: 0, cibDiff: 0, vtp: 0, cIn: 0, cOut: 0, wks: 0 }; });
+      state.weeks.forEach(w => {
+        w.entries.forEach(e => {
+          if (!agg[e.machineId]) return;
+          const c = calcEntry(e);
+          agg[e.machineId].net += c.actNet;
+          agg[e.machineId].cibDiff += c.cibDiff;
+          agg[e.machineId].vtp += c.vtp;
+          agg[e.machineId].cIn += c.cashIn;
+          agg[e.machineId].cOut += c.cashOut;
+          agg[e.machineId].wks += 1;
+        });
+      });
+      const ranked = Object.values(agg).sort((a, b) => b.net - a.net);
+      const totalNet = ranked.reduce((s, r) => s + r.net, 0);
+      return `
+        <div class="print-sheet space-y-4">
+          <div class="border-b-2 border-slate-900 pb-3">
+            <h2 class="text-lg font-bold text-slate-900">AWP Machine Performance &amp; Ranking Report</h2>
+            <p class="text-xs text-slate-600">Site 2314 · Cumulative Performance Across ${state.weeks.length} Stored Week(s)</p>
+          </div>
+          <table class="text-xs border border-slate-200">
+            <thead class="bg-slate-100">
+              <tr>
+                <th class="border border-slate-200 px-2 py-1.5 text-left">Rank</th>
+                <th class="border border-slate-200 px-2 py-1.5 text-left">Pos</th>
+                <th class="border border-slate-200 px-2 py-1.5 text-left">Machine Name</th>
+                <th class="border border-slate-200 px-2 py-1.5 text-left">Zone</th>
+                <th class="border border-slate-200 px-2 py-1.5 text-right">Total Net</th>
+                <th class="border border-slate-200 px-2 py-1.5 text-right">Avg / Wk</th>
+                <th class="border border-slate-200 px-2 py-1.5 text-right">Share %</th>
+                <th class="border border-slate-200 px-2 py-1.5 text-right">Payout %</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${ranked.map((r, i) => `
+                <tr>
+                  <td class="border border-slate-200 px-2 py-1.5 font-bold">#${i + 1}</td>
+                  <td class="border border-slate-200 px-2 py-1.5 font-bold">${r.m.position}</td>
+                  <td class="border border-slate-200 px-2 py-1.5">${r.m.name}</td>
+                  <td class="border border-slate-200 px-2 py-1.5">${r.m.zone}</td>
+                  <td class="border border-slate-200 px-2 py-1.5 text-right tabular-nums font-bold">${fmtGBP(r.net)}</td>
+                  <td class="border border-slate-200 px-2 py-1.5 text-right tabular-nums">${fmtGBP(r.wks ? r.net / r.wks : 0)}</td>
+                  <td class="border border-slate-200 px-2 py-1.5 text-right tabular-nums">${fmtPct(totalNet ? (r.net / totalNet) * 100 : 0)}</td>
+                  <td class="border border-slate-200 px-2 py-1.5 text-right tabular-nums">${fmtPct(r.vtp ? ((r.vtp - r.cIn + r.cOut) / r.vtp) * 100 : 0)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderPrintableReport() {
+      const type = document.getElementById('report-type').value;
+      const weekId = document.getElementById('report-week-select').value;
+      const includeMeters = document.getElementById('report-include-meters').checked;
+      const week = state.weeks.find(w => w.id === weekId) || state.weeks[state.weeks.length - 1];
+      const container = document.getElementById('printable-report-container');
+      if (type === 'correction') {
+        container.innerHTML = buildCorrectionSheetHtml(week, includeMeters);
+      } else if (type === 'performance') {
+        container.innerHTML = buildPerformanceSheetHtml();
+      } else {
+        container.innerHTML = buildCorrectionSheetHtml(week, includeMeters) + `<div class="print-page-break"></div>` + buildPerformanceSheetHtml();
+      }
+    }
+
+    function openStandalonePrintWindow() {
+      const html = document.getElementById('printable-report-container').innerHTML;
+      const win = window.open('', '_blank');
+      if (!win) { showToast('Pop-up blocked — use Print / Save as PDF', 'error'); return; }
+      win.document.write(`<!DOCTYPE html><html><head><title>AWP Print Report</title><script src="https://cdn.tailwindcss.com"><\/script><style>body{font-family:Inter,sans-serif;padding:20px;background:#fff;}</style></head><body>${html}<script>window.onload=function(){window.print();}<\/script></body></html>`);
+      win.document.close();
+    }
+
+    // =========================================================================
+    // 9. BACKUP & EXPORT (JSON & CSV)
+    // =========================================================================
+    function downloadJsonBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `AWP-Pulse-Backup-${formatIsoDate(new Date())}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('JSON backup downloaded');
+    }
+
+    function handleJsonImport(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed && Array.isArray(parsed.machines) && Array.isArray(parsed.weeks)) {
+            state = parsed;
+            saveState();
+            renderDashboard();
+            showToast('Backup restored successfully');
+          } else {
+            showToast('Invalid backup file format', 'error');
+          }
+        } catch (e) {
+          showToast('Failed to read JSON file', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function exportCsv() {
+      const lines = ['Date,FY Period,FY Week,Position,Machine Name,Zone,Prev In,Pres In,Prev Out,Pres Out,Prev Refill,Pres Refill,Prev VTP,Pres VTP,Cash In £,Cash Out £,Exp CIB £,Act CIB £,CIB Diff £,Act Net Take £,Payout %'];
+      state.weeks.forEach(w => {
+        const fy = getFyInfoForDate(w.date);
+        w.entries.forEach(e => {
+          const m = state.machines.find(x => x.id === e.machineId) || { name: e.machineId, position: e.position, zone: e.zone || '' };
+          const c = calcEntry(e);
+          lines.push([
+            w.date, fy.periodLabel, fy.fyWeek, m.position, `"${m.name.replace(/"/g, '""')}"`, `"${(e.zone || m.zone || '').replace(/"/g, '""')}"`,
+            e.prevIn, e.presIn, e.prevOut, e.presOut, e.prevRefill, e.presRefill, e.prevVtp, e.presVtp,
+            c.cashIn.toFixed(2), c.cashOut.toFixed(2), c.expCib.toFixed(2), c.actCib.toFixed(2), c.cibDiff.toFixed(2), c.actNet.toFixed(2), c.payoutPct.toFixed(2)
+          ].join(','));
+        });
+      });
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `AWP-Pulse-Export-${formatIsoDate(new Date())}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('CSV spreadsheet exported');
+    }
+
+    // =========================================================================
+    // 10. INITIALIZATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      applySavedSidebarState();
+      updateHeaderFyPill();
+      renderDashboard();
+      renderEntryForm();
+    });
+  </script>
+</body>
+</html>
